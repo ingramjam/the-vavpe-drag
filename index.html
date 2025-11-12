@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Vape Drag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* -------------------------------------
+      1. SETUP & COLOR SCHEME
+      -------------------------------------
+    */
+    
+    :root {
+      /* Dark theme with pink accents */
+      --color-bg: #0a1628;
+      --color-text: #f0f0f0;
+      --color-text-dim: #aaa;
+      --color-border: #001a33;
+      
+      /* Accent Colors */
+      --color-accent: #FF1493; /* Hot pink for text */
+      --color-liquid: #FFD700; /* Golden yellow for vape liquid */
+      --color-coil: #FF4500; /* Orange-red for heating coil */
+      --color-coil-glow: #FF1493; /* Pink glow */
+      
+      /* Vape Pen Colors */
+      --color-pen-body: #2a2a2a; /* Dark grey pen body */
+      --color-pen-tip: #1a1a1a; /* Almost black tip */
+      --color-cartridge: rgba(255, 215, 0, 0.3); /* Transparent yellow cartridge */
+
+      /* Smoke/Vapor Opacity */
+      --vapor-color-start: rgba(10, 22, 40, 0.9);
+      --vapor-color-mid: rgba(20, 32, 50, 0.5);
+      --vapor-color-end: rgba(10, 22, 40, 0);
+    }
+
+    /* Animations */
+    @keyframes waft {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-20px);
+      }
+      60% {
+        transform: translateY(-10px);
+      }
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      50% {
+        transform: translate(var(--float-x), var(--float-y)) rotate(var(--float-rotate));
+        opacity: 0.4;
+      }
+      100% {
+        transform: translate(calc(var(--float-x) * 2), calc(var(--float-y) * 2)) rotate(calc(var(--float-rotate) * 2));
+        opacity: 0;
+      }
+    }
+    
+    @keyframes waveMotion1 {
+      0% { transform: translate(0, var(--scroll-offset)); }
+      50% { transform: translate(-3%, var(--scroll-offset)); }
+      100% { transform: translate(0, var(--scroll-offset)); }
+    }
+    
+    @keyframes waveMotion2 {
+      0% { transform: translate(0, var(--scroll-offset)); }
+      50% { transform: translate(4%, var(--scroll-offset)); }
+      100% { transform: translate(0, var(--scroll-offset)); }
+    }
+    
+    @keyframes waveMotion3 {
+      0% { transform: translate(0, var(--scroll-offset)); }
+      50% { transform: translate(-2%, var(--scroll-offset)); }
+      100% { transform: translate(0, var(--scroll-offset)); }
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Arial', sans-serif;
+      background-color: var(--color-bg);
+      min-height: 500vh;
+      color: var(--color-text);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: row;
+    }
+    
+    /* -------------------------------------
+      2. PARALLAX WAVE BACKGROUND
+      -------------------------------------
+    */
+    .parallax-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    
+    .wave-layer {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      left: -50%;
+      --scroll-offset: 0;
+      will-change: transform;
+    }
+    
+    .wave-layer svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .wave-layer-1 {
+      bottom: 0;
+      opacity: 1;
+      animation: waveMotion1 20s ease-in-out infinite;
+    }
+    
+    .wave-layer-2 {
+      bottom: 0;
+      opacity: 1;
+      animation: waveMotion2 25s ease-in-out infinite;
+      animation-delay: -5s;
+    }
+    
+    .wave-layer-3 {
+      bottom: 0;
+      opacity: 1;
+      animation: waveMotion3 30s ease-in-out infinite;
+      animation-delay: -10s;
+    }
+    
+    /* -------------------------------------
+      3. VAPOR BORDERS
+      -------------------------------------
+    */
+    .vapor-overlay {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 35vh;
+      z-index: 1000;
+      pointer-events: none;
+      transition: opacity 0.3s ease-out;
+      opacity: 0.7;
+      animation: waft 30s linear infinite;
+    }
+
+    .vapor-top {
+      top: 0;
+      background: 
+        radial-gradient(ellipse at 50% 0%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 40%, var(--vapor-color-end) 80%),
+        radial-gradient(ellipse at 20% 0%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 30%, var(--vapor-color-end) 70%),
+        radial-gradient(ellipse at 80% 0%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 30%, var(--vapor-color-end) 70%);
+      background-size: 200% 100%;
+    }
+
+    .vapor-bottom {
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse at 50% 100%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 40%, var(--vapor-color-end) 80%),
+        radial-gradient(ellipse at 20% 100%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 30%, var(--vapor-color-end) 70%),
+        radial-gradient(ellipse at 80% 100%, var(--vapor-color-start) 0%, var(--vapor-color-mid) 30%, var(--vapor-color-end) 70%);
+      background-size: 200% 100%;
+      animation-delay: -15s;
+    }
+    
+    /* -------------------------------------
+      4. VAPE PEN STYLES
+      -------------------------------------
+    */
+    
+    .vape-visual {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 60px;
+      height: 100vh;
+      display: flex;
+      z-index: 10;
+      background-color: transparent;
+      flex-shrink: 0;
+      will-change: transform;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    /* Dim the vape when CTA is hovered */
+    body:has(.cta-section a.button:hover) .vape-visual {
+      opacity: 0.3;
+      filter: brightness(0.5);
+    }
+
+    /* Vape pen container */
+    .vape-pen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Mouthpiece/tip at top */
+    .mouthpiece {
+      height: 30px;
+      background: linear-gradient(to bottom, #333, #1a1a1a);
+      border-radius: 8px 8px 0 0;
+      flex-shrink: 0;
+      order: 1;
+      border-left: 2px solid #111;
+      border-right: 2px solid #111;
+      border-top: 2px solid #111;
+    }
+    
+    /* Cartridge with yellow liquid */
+    .cartridge {
+      height: 0; /* Starts full, empties as you scroll */
+      background: linear-gradient(to bottom, 
+        rgba(255, 215, 0, 0.8),
+        rgba(255, 215, 0, 0.6),
+        rgba(255, 215, 0, 0.4)
+      );
+      transition: height 0.1s linear;
+      flex-shrink: 0;
+      order: 2;
+      border-left: 2px solid rgba(255, 215, 0, 0.5);
+      border-right: 2px solid rgba(255, 215, 0, 0.5);
+      box-shadow: 
+        inset 0 0 20px rgba(255, 215, 0, 0.3),
+        0 0 10px rgba(255, 215, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Liquid level indicator lines */
+    .cartridge::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 30px,
+          rgba(255, 255, 255, 0.1) 30px,
+          rgba(255, 255, 255, 0.1) 31px
+        );
+    }
+    
+    /* Heating coil */
+    .coil {
+      height: 12px;
+      background: linear-gradient(to bottom, #FF4500, #FF6347);
+      box-shadow: 
+        0 0 15px 5px var(--color-coil), 
+        0 0 20px 8px #FF8C00,
+        0 0 30px 12px var(--color-coil-glow),
+        0 0 5px 3px #fff inset;
+      flex-shrink: 0;
+      order: 3;
+      border-left: 2px solid #FF2000;
+      border-right: 2px solid #FF2000;
+    }
+    
+    /* Empty space (consumed liquid) */
+    .consumed {
+      flex-grow: 1;
+      background: rgba(50, 50, 50, 0.3);
+      border-left: 2px solid rgba(255, 215, 0, 0.2);
+      border-right: 2px solid rgba(255, 215, 0, 0.2);
+      order: 4;
+      transition: height 0.1s linear;
+    }
+
+    /* Battery/body at bottom */
+    .battery {
+      height: 80px;
+      background: linear-gradient(to bottom, #2a2a2a, #1a1a1a);
+      flex-shrink: 0;
+      order: 5;
+      border-left: 2px solid #111;
+      border-right: 2px solid #111;
+      border-bottom: 2px solid #111;
+      border-radius: 0 0 8px 8px;
+      position: relative;
+    }
+    
+    /* LED indicator on battery */
+    .battery::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--color-accent);
+    }
+    
+    /* -------------------------------------
+      5. TIMELINE CONTENT
+      -------------------------------------
+    */
+    
+    .timeline-content {
+      width: auto;
+      padding: 20px 10% 20px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    h1 {
+      font-size: 4rem;
+      color: var(--color-text);
+      font-weight: 900;
+      margin-top: 50px;
+      margin-bottom: 2rem;
+      line-height: 1.1;
+      text-align: center;
+    }
+    
+    .intro-text {
+      font-size: 1.3rem;
+      line-height: 1.8;
+      color: var(--color-text);
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 30vh;
+      padding: 20px;
+    }
+    
+    .intro-text p {
+      margin-bottom: 1.5rem;
+    }
+    
+    .intro-text strong {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+    
+    .scroll-indicator {
+      text-align: center;
+      margin-top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .scroll-text {
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: var(--color-text-dim);
+      text-transform: lowercase;
+    }
+    
+    .scroll-arrow {
+      width: 24px;
+      height: 24px;
+      border-left: 2px solid var(--color-text-dim);
+      border-bottom: 2px solid var(--color-text-dim);
+      transform: rotate(-45deg);
+      animation: bounce 2s infinite;
+    }
+    
+    .timeline-step {
+      padding: 20px 0;
+      margin-bottom: 80vh;
+      color: var(--color-text);
+      position: relative;
+      opacity: 0;
+      transform: translateY(100px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+    
+    .timeline-step.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .floating-icon {
+      position: absolute;
+      font-size: var(--icon-size);
+      pointer-events: none;
+      animation: float 8s ease-out forwards;
+      z-index: 0;
+      left: var(--icon-left);
+      top: var(--icon-top);
+    }
+    
+    .timeline-step h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--color-accent);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .timeline-step p {
+      font-size: 1.2rem;
+      line-height: 1.7;
+      color: var(--color-text-dim);
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @media (max-width: 767px) {
+      .timeline-step h2 {
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+      }
+      
+      .timeline-step p {
+        text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);
+        color: #e0e0e0;
+      }
+      
+      .intro-text p {
+        text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);
+        color: #e0e0e0;
+      }
+      
+      h1 {
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.9);
+      }
+    }
+
+    /* -------------------------------------
+      6. CTA SECTION
+      -------------------------------------
+    */
+    .cta-section {
+      position: relative;
+      z-index: 100;
+      text-align: center;
+      padding: 100px 20px;
+      margin-top: 100px;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .cta-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cta-section h2 {
+      font-size: 3rem;
+      color: var(--color-accent);
+      margin-bottom: 30px;
+    }
+    
+    .cta-section .logo {
+      max-width: 200px;
+      margin-bottom: 30px;
+      filter: brightness(0) invert(1);
+    }
+
+    .cta-section a.button {
+      display: inline-block;
+      background-color: var(--color-accent);
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 900;
+      padding: 15px 40px;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .cta-section a.button:hover {
+      background-color: #FF007F;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .cta-section p {
+      margin-top: 40px;
+      font-size: 1.1rem;
+      color: var(--color-text-dim);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* -------------------------------------
+      7. DESKTOP STYLES
+      -------------------------------------
+    */
+    
+    @media (min-width: 768px) {
+      body {
+        padding-left: 0;
+      }
+      
+      .vape-visual {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 50px;
+        height: 450px;
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      
+      .vape-pen {
+        height: 100%;
+      }
+      
+      .mouthpiece {
+        border-left: none;
+        border-right: none;
+      }
+      
+      .cartridge {
+        height: 320px; /* 450 - 30(mouth) - 12(coil) - 80(battery) - 8(spacing) */
+        border-left: none;
+        border-right: none;
+      }
+
+      .coil {
+        box-shadow: 
+          0 0 20px 8px var(--color-coil), 
+          0 0 30px 12px #FF8C00,
+          0 0 40px 16px var(--color-coil-glow),
+          0 0 6px 4px #fff inset;
+        border-left: none;
+        border-right: none;
+      }
+      
+      .battery {
+        border-left: none;
+        border-right: none;
+      }
+      
+      .timeline-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 50vh 40px 100vh 40px;
+      }
+
+      h1 {
+        font-size: 6rem;
+        text-align: center;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      
+      .timeline-step {
+        width: 40%;
+        height: auto;
+        margin-bottom: 100px;
+        padding: 0;
+      }
+      
+      .timeline-step:nth-child(even) {
+        margin-left: 55%;
+      }
+      
+      .timeline-step:nth-child(odd) {
+        margin-right: 55%;
+        text-align: right;
+      }
+
+      .timeline-step:nth-child(odd) h2 {
+        text-align: right;
+      }
+      .timeline-step:nth-child(odd) p {
+        text-align: right;
+      }
+
+      .cta-section {
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+  </style>
+  <script charset="utf-8" type="text/javascript" src="//js-na2.hsforms.net/forms/embed/v2.js"></script>
+</head>
+<body>
+
+  <!-- Parallax Background Waves -->
+  <div class="parallax-bg">
+    <div class="wave-layer wave-layer-1">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,160 C320,200,420,100,720,140 C1020,180,1120,240,1440,200 L1440,320 L0,320 Z" fill="#1a2332" opacity="0.8"/>
+      </svg>
+    </div>
+    <div class="wave-layer wave-layer-2">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,120 C360,160,540,80,840,120 C1140,160,1320,100,1440,140 L1440,320 L0,320 Z" fill="#15202e" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="wave-layer wave-layer-3">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,80 C400,120,600,40,900,80 C1200,120,1300,60,1440,100 L1440,320 L0,320 Z" fill="#0f1a26" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Vapor Overlays -->
+  <div class="vapor-overlay vapor-top"></div>
+  <div class="vapor-overlay vapor-bottom"></div>
+
+  <div class="vape-visual">
+    <!-- Vapor Particles Canvas -->
+    <canvas id="vaporCanvas" style="position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 400px; height: 100vh; pointer-events: none; z-index: 15; opacity: 0.8; transition: opacity 0.3s ease;"></canvas>
+    <!-- Vape pen -->
+    <div class="vape-pen">
+      <div class="mouthpiece"></div>
+      <div class="cartridge"></div>
+      <div class="coil"></div>
+      <div class="consumed"></div>
+      <div class="battery"></div>
+    </div>
+  </div>
+
+  <div class="timeline-content">
+    
+    <h1>The Vape Drag</h1>
+    
+    <div class="intro-text">
+      <p><strong>Breathe Easier, Live Better</strong></p>
+      <p>We'll be honest. Quitting vaping is tough; especially the first week. Thankfully, the benefits start piling up quickly. And this can give you the motivation you need to keep going.</p>
+      <p>Here's what happens from the moment you finish your last vape.</p>
+      <div class="scroll-indicator">
+        <div class="scroll-text">scroll</div>
+        <div class="scroll-arrow"></div>
+      </div>
+    </div>
+
+    <section class="timeline-step">
+      <h2>20 Minutes</h2>
+      <p>Your heart rate returns to normal and your blood pressure drops. Your body begins to recover from nicotine's immediate effects.</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>8 Hours</h2>
+      <p>Nicotine levels in your bloodstream drop by more than 90%. You may start experiencing early withdrawal symptoms.</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>24 Hours</h2>
+      <p>Anxiety peaks as your body adjusts to the absence of nicotine. Your lungs start clearing out mucus and debris.</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>3 Days</h2>
+      <p>Your body is completely free of nicotine. Withdrawal symptoms like headaches and irritability are at their strongest.</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>1 Week</h2>
+      <p>Withdrawal symptoms like headaches, mood swings, and increased hunger will lessen or go away completely. You've made it through the hardest part!</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>2 Weeks</h2>
+      <p>Your lung function begins to improve. Breathing becomes easier and circulation gets better.</p>
+    </section>
+
+    <section class="timeline-step">
+      <h2>1 Month</h2>
+      <p>Coughing and shortness of breath decrease significantly. Your lung's natural cleaning system starts recovering.</p>
+    </section>
+    
+    <section class="timeline-step">
+      <h2>3 Months</h2>
+      <p>Lung function increases significantly. Physical activities become easier as your cardiovascular system continues to heal.</p>
+    </section>
+
+    <section class="timeline-step">
+      <h2>6 Months</h2>
+      <p>Your risk of lung infection decreases. Chronic cough and congestion are dramatically reduced or gone.</p>
+    </section>
+
+    <section class="timeline-step">
+      <h2>9 Months</h2>
+      <p>Your lungs have significantly healed. The cilia in your lungs have regrown, improving their ability to clean and reduce infection.</p>
+    </section>
+
+    <section class="timeline-step">
+      <h2>1 Year</h2>
+      <p>Your excess risk of heart disease is cut in half. Your lungs are healthier and you're breathing easier than you have in years.</p>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+      <img src="https://www.kickitca-wp.ucsd.edu/wp-content/uploads/2021/06/Primary.png" alt="Kick It California Logo" class="logo">
+      <h2>Ready to Quit Vaping?</h2>
+      <a href="https://kickitca.org/quit-vaping" target="_blank" class="button">Quit Now</a>
+      <p>Free quit coaching is available to help you on your journey. You don't have to do it alone.</p>
+    </section>
+
+  </div>
+
+  <script>
+    /* -------------------------------------
+      PARALLAX WAVE EFFECT
+      -------------------------------------
+    */
+    function updateParallax() {
+      const scrolled = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = scrolled / docHeight;
+      const waveLayers = document.querySelectorAll('.wave-layer');
+      
+      waveLayers.forEach((layer, index) => {
+        const speed = (index + 1) * 15;
+        const yPos = scrollPercent * speed;
+        layer.style.setProperty('--scroll-offset', `${yPos}vh`);
+      });
+      
+      waveLayers.forEach(layer => {
+        layer.style.animationPlayState = 'running';
+      });
+    }
+    
+    window.addEventListener('scroll', updateParallax);
+    updateParallax();
+    
+    /* -------------------------------------
+      VAPE PEN SCROLL EFFECT
+      -------------------------------------
+    */
+    
+    const MOBILE_BATTERY_HEIGHT = 80;
+    const MOBILE_MOUTHPIECE_HEIGHT = 30;
+    const MOBILE_COIL_HEIGHT = 12;
+    const DESKTOP_PEN_HEIGHT = 450;
+    const DESKTOP_BATTERY_HEIGHT = 80;
+    const DESKTOP_MOUTHPIECE_HEIGHT = 30;
+    const DESKTOP_COIL_HEIGHT = 12;
+    
+    const cartridge = document.querySelector('.cartridge');
+    const consumed = document.querySelector('.consumed');
+    const vaporTop = document.querySelector('.vapor-top');
+    const vaporBottom = document.querySelector('.vapor-bottom');
+    const VAPOR_INITIAL_OPACITY = 0.7;
+
+    function handleScroll() {
+      let totalLiquidHeight;
+      if (window.innerWidth < 768) {
+        totalLiquidHeight = window.innerHeight - MOBILE_BATTERY_HEIGHT - MOBILE_MOUTHPIECE_HEIGHT - MOBILE_COIL_HEIGHT;
+      } else {
+        totalLiquidHeight = DESKTOP_PEN_HEIGHT - DESKTOP_BATTERY_HEIGHT - DESKTOP_MOUTHPIECE_HEIGHT - DESKTOP_COIL_HEIGHT;
+      }
+      
+      const ctaSection = document.querySelector('.cta-section');
+      const ctaBottom = ctaSection.offsetTop + ctaSection.offsetHeight;
+      const pixelsScrolled = window.scrollY;
+      const burnDistance = ctaBottom;
+      const scrollPercent = burnDistance > 0 ? Math.min(pixelsScrolled / burnDistance, 1) : 0;
+      
+      // Cartridge empties (goes down), consumed space grows
+      let newConsumedHeight = totalLiquidHeight * scrollPercent;
+      let newCartridgeHeight = totalLiquidHeight - newConsumedHeight;
+      
+      const clampedConsumedHeight = Math.min(totalLiquidHeight, Math.max(0, newConsumedHeight));
+      const clampedCartridgeHeight = Math.min(totalLiquidHeight, Math.max(0, newCartridgeHeight));
+      
+      consumed.style.height = `${clampedConsumedHeight}px`;
+      cartridge.style.height = `${clampedCartridgeHeight}px`;
+
+      /* Dim vape when CTA overlaps */
+      const vapeVisual = document.querySelector('.vape-visual');
+      const vapeRect = vapeVisual.getBoundingClientRect();
+      const ctaRect = ctaSection.getBoundingClientRect();
+      const vaporCanvas = document.getElementById('vaporCanvas');
+      
+      const isOverlapping = !(ctaRect.right < vapeRect.left || 
+                             ctaRect.left > vapeRect.right || 
+                             ctaRect.bottom < vapeRect.top || 
+                             ctaRect.top > vapeRect.bottom);
+      
+      if (isOverlapping) {
+        vapeVisual.style.opacity = '0.3';
+        vapeVisual.style.filter = 'brightness(0.5)';
+        vapeVisual.style.zIndex = '1';
+        vaporCanvas.style.opacity = '0';
+      } else {
+        vapeVisual.style.opacity = '1';
+        vapeVisual.style.filter = 'brightness(1)';
+        vapeVisual.style.zIndex = '10';
+        vaporCanvas.style.opacity = '0.8';
+      }
+      
+      /* Vapor Border Effect */
+      const scrollThreshold = 0.1;
+      
+      if (scrollPercent > scrollThreshold) {
+        vaporTop.style.opacity = Math.max(0, VAPOR_INITIAL_OPACITY - (scrollPercent - scrollThreshold) / (1 - scrollThreshold) * VAPOR_INITIAL_OPACITY);
+      } else {
+        vaporTop.style.opacity = VAPOR_INITIAL_OPACITY;
+      }
+
+      const scrollPercentFromBottom = 1 - scrollPercent;
+      if (scrollPercentFromBottom > scrollThreshold) {
+        vaporBottom.style.opacity = Math.max(0, VAPOR_INITIAL_OPACITY - (scrollPercentFromBottom - scrollThreshold) / (1 - scrollThreshold) * VAPOR_INITIAL_OPACITY);
+      } else {
+        vaporBottom.style.opacity = VAPOR_INITIAL_OPACITY;
+      }
+    }
+    
+    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    document.addEventListener('DOMContentLoaded', handleScroll);
+    
+    /* -------------------------------------
+      FADE-IN OBSERVER
+      -------------------------------------
+    */
+    
+    const sectionsToObserve = document.querySelectorAll('.timeline-step, .cta-section');
+    
+    const observerOptions = {
+      root: null,
+      threshold: 0.1
+    };
+
+    const observerCallback = (entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          if (entry.target.classList.contains('timeline-step')) {
+            addFloatingIcons(entry.target);
+          }
+        }
+      });
+    };
+    
+    const stepObserver = new IntersectionObserver(observerCallback, observerOptions);
+    
+    sectionsToObserve.forEach(section => {
+      stepObserver.observe(section);
+    });
+    
+    /* -------------------------------------
+      FLOATING ICONS
+      -------------------------------------
+    */
+    
+    const iconSets = {
+      '20 Minutes': ['❤️', '💓', '🩺'],
+      '8 Hours': ['⬇️', '😰', '💪'],
+      '24 Hours': ['😣', '🫁', '✨'],
+      '3 Days': ['🚫', '😖', '💯'],
+      '1 Week': ['🎉', '😌', '🌟'],
+      '2 Weeks': ['🫁', '💨', '⬆️'],
+      '1 Month': ['😊', '🏃', '💚'],
+      '3 Months': ['⚡', '🚀', '🎯'],
+      '6 Months': ['🛡️', '😄', '💪'],
+      '9 Months': ['🫁', '✨', '🌱'],
+      '1 Year': ['🏆', '❤️', '🎊']
+    };
+    
+    function addFloatingIcons(section) {
+      const heading = section.querySelector('h2');
+      if (!heading) return;
+      
+      const sectionTitle = heading.textContent.trim();
+      const icons = iconSets[sectionTitle];
+      if (!icons) return;
+      
+      const numIcons = 2 + Math.floor(Math.random() * 3);
+      
+      for (let i = 0; i < numIcons; i++) {
+        const icon = document.createElement('div');
+        icon.className = 'floating-icon';
+        icon.textContent = icons[Math.floor(Math.random() * icons.length)];
+        
+        const size = 30 + Math.random() * 40;
+        icon.style.setProperty('--icon-size', `${size}px`);
+        
+        const left = 10 + Math.random() * 80;
+        const top = Math.random() * 60;
+        icon.style.setProperty('--icon-left', `${left}%`);
+        icon.style.setProperty('--icon-top', `${top}%`);
+        
+        const floatX = (Math.random() - 0.5) * 200;
+        const floatY = -50 - Math.random() * 100;
+        const floatRotate = (Math.random() - 0.5) * 360;
+        icon.style.setProperty('--float-x', `${floatX}px`);
+        icon.style.setProperty('--float-y', `${floatY}px`);
+        icon.style.setProperty('--float-rotate', `${floatRotate}deg`);
+        
+        icon.style.animationDelay = `${i * 0.3}s`;
+        
+        section.appendChild(icon);
+      }
+    }
+
+    // Vapor Particle System
+    var vaporParticles = [];
+    var vaporParticleCount = 17;
+    var currentVaporParticleCount = 0;
+    var growth = .3;
+    var targetFPS = 33;
+    var vaporCanvasWidth;
+    var vaporCanvasHeight;
+
+    var vaporImg = new Image();
+    vaporImg.src = "https://i.imgur.com/95DrEMD.png";
+
+    function VaporParticle(ctx) {
+      this.x = 0;
+      this.y = 0;
+      this.xVelocity = 0;
+      this.yVelocity = 0;
+      this.currentopacity = 1;
+      this.radius = 25;
+      this.rotation = 0;
+      this.context = ctx;
+
+      this.draw = function() {
+        if (this.image) {
+          var offset = this.radius / -2;
+          this.context.save();
+          this.context.translate(this.x, this.y);
+          this.context.globalAlpha = this.currentopacity;
+          this.context.rotate(this.rotation);
+          this.context.drawImage(this.image, offset, offset, this.radius, this.radius);
+          this.context.restore();
+        }
+      };
+
+      this.update = function() {
+        this.x += this.xVelocity;
+        this.y += this.yVelocity;
+        this.rotation += Math.PI / 18;
+        this.currentopacity -= .005;
+        this.radius += growth;
+        
+        if (this.currentopacity <= 0) {
+          this.currentopacity = 1;
+          this.x = vaporCanvasWidth / 2;
+          const mouthpieceElement = document.querySelector('.mouthpiece');
+          const mouthpieceHeight = mouthpieceElement ? mouthpieceElement.offsetHeight : 30;
+          this.y = mouthpieceHeight;
+          this.rotation = generateRandomVapor(0, Math.PI * 2);
+          this.radius = 25;
+        }
+      };
+
+      this.setPosition = function(x, y) {
+        this.x = x;
+        this.y = y;
+      };
+
+      this.setVelocity = function(x, y) {
+        this.xVelocity = x;
+        this.yVelocity = y;
+      };
+
+      this.setImage = function(image) {
+        this.image = image;
+      };
+      
+      this.setRotation = function(x) {
+        this.rotation = x;
+      };
+    }
+
+    function generateRandomVapor(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    var vaporContext;
+
+    function addVaporParticle(ctx) {
+      var particle = new VaporParticle(ctx);
+      const mouthpieceElement = document.querySelector('.mouthpiece');
+      const mouthpieceHeight = mouthpieceElement ? mouthpieceElement.offsetHeight : 30;
+      particle.setPosition(vaporCanvasWidth / 2, mouthpieceHeight);
+      particle.setRotation(generateRandomVapor(0, Math.PI * 2));
+      particle.setVelocity(generateRandomVapor(-.1, .1), -0.8);
+      particle.setImage(vaporImg);
+      vaporParticles.push(particle);
+      currentVaporParticleCount++;
+      
+      if (currentVaporParticleCount < vaporParticleCount) {
+        setTimeout(function() {
+          addVaporParticle(ctx);
+        }, 200);
+      }
+    }
+
+    function initVapor() {
+      var canvas = document.getElementById('vaporCanvas');
+      if (!canvas) return;
+      
+      canvas.height = window.innerHeight;
+      canvas.width = 400;
+      vaporCanvasHeight = canvas.height;
+      vaporCanvasWidth = canvas.width;
+      
+      if (canvas.getContext) {
+        vaporContext = canvas.getContext('2d');
+        addVaporParticle(vaporContext);
+      }
+    }
+
+    function drawVapor() {
+      if (!vaporContext) return;
+      vaporContext.clearRect(0, 0, vaporCanvasWidth, vaporCanvasHeight);
+      
+      vaporParticles.forEach(function(particle) {
+        particle.draw();
+      });
+    }
+
+    function updateVapor() {
+      vaporParticles.forEach(function(particle) {
+        particle.update();
+      });
+    }
+
+    initVapor();
+
+    if (vaporContext) {
+      setInterval(function() {
+        updateVapor();
+        drawVapor();
+      }, 1000 / targetFPS);
+    }
+
+  </script>
+
+</body>
+</html>
