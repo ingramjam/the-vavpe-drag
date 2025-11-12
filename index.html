@@ -235,9 +235,20 @@
       border-top: 2px solid #111;
     }
     
+    /* Empty space (consumed liquid) at top */
+    .consumed {
+      height: 0; /* Starts at 0, grows downward as liquid is consumed */
+      background: rgba(50, 50, 50, 0.3);
+      border-left: 2px solid rgba(255, 215, 0, 0.2);
+      border-right: 2px solid rgba(255, 215, 0, 0.2);
+      order: 2;
+      transition: height 0.1s linear;
+      flex-shrink: 0;
+    }
+    
     /* Cartridge with yellow liquid */
     .cartridge {
-      height: 0; /* Starts full, empties as you scroll */
+      flex-grow: 1; /* Takes remaining space */
       background: linear-gradient(to bottom, 
         rgba(255, 215, 0, 0.8),
         rgba(255, 215, 0, 0.6),
@@ -245,7 +256,7 @@
       );
       transition: height 0.1s linear;
       flex-shrink: 0;
-      order: 2;
+      order: 3;
       border-left: 2px solid rgba(255, 215, 0, 0.5);
       border-right: 2px solid rgba(255, 215, 0, 0.5);
       box-shadow: 
@@ -283,19 +294,9 @@
         0 0 30px 12px var(--color-coil-glow),
         0 0 5px 3px #fff inset;
       flex-shrink: 0;
-      order: 3;
+      order: 4;
       border-left: 2px solid #FF2000;
       border-right: 2px solid #FF2000;
-    }
-    
-    /* Empty space (consumed liquid) */
-    .consumed {
-      flex-grow: 1;
-      background: rgba(50, 50, 50, 0.3);
-      border-left: 2px solid rgba(255, 215, 0, 0.2);
-      border-right: 2px solid rgba(255, 215, 0, 0.2);
-      order: 4;
-      transition: height 0.1s linear;
     }
 
     /* Battery/body at bottom */
@@ -504,7 +505,7 @@
     }
 
     .cta-section a.button:hover {
-      background-color: #FF007F;
+      background-color: #C71585;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.9);
     }
 
@@ -972,9 +973,12 @@
         if (this.currentopacity <= 0) {
           this.currentopacity = 1;
           this.x = vaporCanvasWidth / 2;
+          // Position vapor at the top of consumed area (where liquid meets empty space)
           const mouthpieceElement = document.querySelector('.mouthpiece');
+          const consumedElement = document.querySelector('.consumed');
           const mouthpieceHeight = mouthpieceElement ? mouthpieceElement.offsetHeight : 30;
-          this.y = mouthpieceHeight;
+          const consumedHeight = consumedElement ? parseFloat(consumedElement.style.height) || 0 : 0;
+          this.y = mouthpieceHeight + consumedHeight;
           this.rotation = generateRandomVapor(0, Math.PI * 2);
           this.radius = 25;
         }
@@ -1007,9 +1011,12 @@
 
     function addVaporParticle(ctx) {
       var particle = new VaporParticle(ctx);
+      // Position vapor at the top of consumed area
       const mouthpieceElement = document.querySelector('.mouthpiece');
+      const consumedElement = document.querySelector('.consumed');
       const mouthpieceHeight = mouthpieceElement ? mouthpieceElement.offsetHeight : 30;
-      particle.setPosition(vaporCanvasWidth / 2, mouthpieceHeight);
+      const consumedHeight = consumedElement ? parseFloat(consumedElement.style.height) || 0 : 0;
+      particle.setPosition(vaporCanvasWidth / 2, mouthpieceHeight + consumedHeight);
       particle.setRotation(generateRandomVapor(0, Math.PI * 2));
       particle.setVelocity(generateRandomVapor(-.1, .1), -0.8);
       particle.setImage(vaporImg);
